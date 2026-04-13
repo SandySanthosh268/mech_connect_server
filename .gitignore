@@ -1,0 +1,90 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv/
+
+# =========================
+# Django
+# =========================
+*.log
+*.pot
+*.pyc
+db.sqlite3
+db.sqlite3-journal
+
+# Django migrations (optional — usually keep them)
+# */migrations/*
+# !*/migrations/__init__.py
+
+# Static & media files
+/staticfiles/
+/media/
+
+# =========================
+# Environment variables
+# =========================
+.env
+.env.*
+*.env
+
+# =========================
+# IDE / Editor
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Testing / coverage
+# =========================
+htmlcov/
+.coverage
+.coverage.*
+.cache
+pytest_cache/
+
+# =========================
+# Node (if React frontend inside project)
+# =========================
+node_modules/
+dist/
+build/
+
+# =========================
+# Gunicorn / deployment
+# =========================
+*.pid
+*.sock
+
+# =========================
+# Secrets / keys
+# =========================
+*.pem
+*.key
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+
+# =========================
+# Misc
+# =========================
+*.bak
+*.tmp
