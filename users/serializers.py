@@ -14,6 +14,11 @@ class RegisterSerializer(serializers.Serializer):
     address = serializers.CharField(required=False, allow_blank=True, default='')
     workshopName = serializers.CharField(required=False, allow_blank=True, default='')
 
+    def validate_email(self, value):
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError("A user with this email already exists.")
+        return value
+
     def create(self, validated_data):
         email = validated_data['email']
         password = validated_data['password']
@@ -22,13 +27,12 @@ class RegisterSerializer(serializers.Serializer):
         phone = validated_data.get('phone', '')
         address = validated_data.get('address', '')
 
-        # Split name into first/last
         parts = name.split(' ', 1) if name else ['']
         first_name = parts[0]
         last_name = parts[1] if len(parts) > 1 else ''
 
         user = User(
-            username=email,  # Use email as username
+            username=email,  
             email=email,
             role=role,
             first_name=first_name,
@@ -39,7 +43,6 @@ class RegisterSerializer(serializers.Serializer):
         user.set_password(password)
         user.save()
 
-        # Auto-create MechanicProfile if role is MECHANIC
         if role == 'ROLE_MECHANIC':
             workshop = validated_data.get('workshopName', '')
             MechanicProfile.objects.create(

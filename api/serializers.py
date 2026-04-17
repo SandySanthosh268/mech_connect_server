@@ -8,7 +8,6 @@ from .models import (
 User = get_user_model()
 
 
-# ─── Mechanic ────────────────────────────────────────────────
 
 class MechanicUserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -70,7 +69,6 @@ class MechanicProfileUpdateSerializer(serializers.ModelSerializer):
         return instance
 
 
-# ─── Service ─────────────────────────────────────────────────
 
 class ServiceSerializer(serializers.ModelSerializer):
     mechanic_name = serializers.CharField(source='mechanic.user.username', read_only=True)
@@ -81,7 +79,6 @@ class ServiceSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'mechanic')
 
 
-# ─── Vehicle ─────────────────────────────────────────────────
 
 class VehicleSerializer(serializers.ModelSerializer):
     class Meta:
@@ -90,10 +87,8 @@ class VehicleSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'owner')
 
 
-# ─── Booking ─────────────────────────────────────────────────
 
 class BookingRatingNestedSerializer(serializers.ModelSerializer):
-    """Lightweight serializer for embedding rating data inside a booking."""
     customer_name = serializers.CharField(source='customer.username', read_only=True)
 
     class Meta:
@@ -185,8 +180,6 @@ class BookingStatusUpdateSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Booking.STATUS_CHOICES)
 
 
-# ─── Rating / Feedback ──────────────────────────────────────
-
 class RatingSerializer(serializers.ModelSerializer):
     customer_name = serializers.CharField(source='customer.username', read_only=True)
 
@@ -196,16 +189,13 @@ class RatingSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'customer', 'mechanic', 'created_at')
 
     def validate_booking(self, value):
-        # Prevent duplicate ratings
         if Rating.objects.filter(booking=value).exists():
             raise serializers.ValidationError('You have already rated this booking.')
-        # Ensure booking is completed/paid
         if value.status not in ('COMPLETED', 'PAYMENT_COMPLETED'):
             raise serializers.ValidationError('You can only rate completed bookings.')
         return value
 
     def create(self, validated_data):
-        # Auto-set mechanic from the booking
         validated_data['mechanic'] = validated_data['booking'].mechanic
         return super().create(validated_data)
 
@@ -219,7 +209,6 @@ class FeedbackSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'customer', 'created_at')
 
 
-# ─── Pickup / Payment ───────────────────────────────────────
 
 class PickupRequestSerializer(serializers.ModelSerializer):
     class Meta:
@@ -242,7 +231,6 @@ class PaymentSerializer(serializers.ModelSerializer):
         return payment
 
 
-# ─── Admin ───────────────────────────────────────────────────
 
 class AdminCustomerSerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField()

@@ -10,12 +10,10 @@ User = get_user_model()
 
 
 def wrap(data, status_code=200):
-    """Wrap response in {data: ...} to match Spring Boot format."""
     return Response({'data': data}, status=status_code)
 
 
 class RegisterView(generics.CreateAPIView):
-    """POST /api/auth/register/"""
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
 
@@ -34,7 +32,6 @@ class RegisterView(generics.CreateAPIView):
 
 
 class LoginView(generics.GenericAPIView):
-    """POST /api/auth/login/"""
     serializer_class = LoginSerializer
     permission_classes = [AllowAny]
 
@@ -45,7 +42,6 @@ class LoginView(generics.GenericAPIView):
         email = serializer.validated_data['email']
         password = serializer.validated_data['password']
 
-        # Try to authenticate with email as username
         user = authenticate(username=email, password=password)
 
         if user is None:
@@ -53,6 +49,14 @@ class LoginView(generics.GenericAPIView):
                 {'message': 'Invalid credentials'},
                 status=status.HTTP_401_UNAUTHORIZED
             )
+
+        # Check if mechanic is verified before allowing login
+        if user.role == 'ROLE_MECHANIC':
+            if hasattr(user, 'mechanic_profile') and not user.mechanic_profile.is_approved:
+                return Response(
+                    {'message': 'Your account is pending Admin verification.'},
+                    status=status.HTTP_403_FORBIDDEN
+                )
 
         refresh = RefreshToken.for_user(user)
 
@@ -64,7 +68,6 @@ class LoginView(generics.GenericAPIView):
 
 
 class ProfileView(generics.RetrieveAPIView):
-    """GET /api/users/me/"""
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
 
@@ -78,7 +81,7 @@ class ProfileView(generics.RetrieveAPIView):
 
 
 class CustomerProfileUpdateView(generics.UpdateAPIView):
-    """PUT /api/customers/profile/"""
+   
     serializer_class = CustomerProfileSerializer
     permission_classes = [IsAuthenticated]
 

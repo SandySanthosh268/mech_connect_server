@@ -23,13 +23,11 @@ User = get_user_model()
 
 
 def wrap(data, status_code=200):
-    """Wrap response in {data: ...} to match Spring Boot format."""
     return Response({'data': data}, status=status_code)
 
 
-# ─── Mixin to wrap list/create/update responses ─────────────
 class WrapResponseMixin:
-    """Wraps list/retrieve/create responses in {data: ...}."""
+   
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -55,13 +53,9 @@ class WrapResponseMixin:
         self.perform_update(serializer)
         return wrap(serializer.data)
 
-
-# ═══════════════════════════════════════════════════════════════
-# MECHANIC VIEWS
-# ═══════════════════════════════════════════════════════════════
-
+# mechanic
 class ApprovedMechanicsView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/mechanics/approved/"""
+    
     serializer_class = MechanicProfileSerializer
     permission_classes = [AllowAny]
 
@@ -70,7 +64,6 @@ class ApprovedMechanicsView(WrapResponseMixin, generics.ListAPIView):
 
 
 class SearchMechanicsView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/mechanics/search/?query=..."""
     serializer_class = MechanicProfileSerializer
     permission_classes = [AllowAny]
 
@@ -89,7 +82,6 @@ class SearchMechanicsView(WrapResponseMixin, generics.ListAPIView):
 
 
 class MechanicProfileUpdateView(WrapResponseMixin, generics.UpdateAPIView):
-    """PUT /api/mechanics/profile/"""
     serializer_class = MechanicProfileUpdateSerializer
     permission_classes = [IsAuthenticated]
 
@@ -97,13 +89,8 @@ class MechanicProfileUpdateView(WrapResponseMixin, generics.UpdateAPIView):
         profile, _ = MechanicProfile.objects.get_or_create(user=self.request.user)
         return profile
 
-
-# ═══════════════════════════════════════════════════════════════
-# SERVICE VIEWS
-# ═══════════════════════════════════════════════════════════════
-
+#service
 class MechanicServicesView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/services/mechanic/<mechanic_id>/"""
     serializer_class = ServiceSerializer
     permission_classes = [AllowAny]
 
@@ -113,7 +100,6 @@ class MechanicServicesView(WrapResponseMixin, generics.ListAPIView):
 
 
 class MyServicesView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/services/my-services/"""
     serializer_class = ServiceSerializer
     permission_classes = [IsAuthenticated]
 
@@ -121,8 +107,7 @@ class MyServicesView(WrapResponseMixin, generics.ListAPIView):
         return Service.objects.filter(mechanic__user=self.request.user)
 
 
-class ServiceCreateView(WrapResponseMixin, generics.CreateAPIView):
-    """POST /api/services/"""
+class ServiceCreateView(WrapResponseMixin, generics.CreateAPIView): 
     serializer_class = ServiceSerializer
     permission_classes = [IsAuthenticated]
 
@@ -132,7 +117,6 @@ class ServiceCreateView(WrapResponseMixin, generics.CreateAPIView):
 
 
 class ServiceDeleteView(generics.DestroyAPIView):
-    """DELETE /api/services/<id>/"""
     serializer_class = ServiceSerializer
     permission_classes = [IsAuthenticated]
 
@@ -144,13 +128,8 @@ class ServiceDeleteView(generics.DestroyAPIView):
         self.perform_destroy(instance)
         return wrap({'message': 'Deleted successfully'})
 
-
-# ═══════════════════════════════════════════════════════════════
-# VEHICLE VIEWS
-# ═══════════════════════════════════════════════════════════════
-
+#vechile
 class VehicleListCreateView(WrapResponseMixin, generics.ListCreateAPIView):
-    """GET/POST /api/vehicles/"""
     serializer_class = VehicleSerializer
     permission_classes = [IsAuthenticated]
 
@@ -162,10 +141,8 @@ class VehicleListCreateView(WrapResponseMixin, generics.ListCreateAPIView):
 
 
 class VehicleDeleteView(generics.DestroyAPIView):
-    """DELETE /api/vehicles/<id>/"""
     serializer_class = VehicleSerializer
     permission_classes = [IsAuthenticated]
-
     def get_queryset(self):
         return Vehicle.objects.filter(owner=self.request.user)
 
@@ -175,12 +152,9 @@ class VehicleDeleteView(generics.DestroyAPIView):
         return wrap({'message': 'Deleted successfully'})
 
 
-# ═══════════════════════════════════════════════════════════════
-# BOOKING VIEWS
-# ═══════════════════════════════════════════════════════════════
-
+#booking
 class BookingCreateView(WrapResponseMixin, generics.CreateAPIView):
-    """POST /api/bookings/"""
+    
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
 
@@ -189,7 +163,7 @@ class BookingCreateView(WrapResponseMixin, generics.CreateAPIView):
 
 
 class CustomerBookingsView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/bookings/customer/"""
+    
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
 
@@ -198,7 +172,6 @@ class CustomerBookingsView(WrapResponseMixin, generics.ListAPIView):
 
 
 class MechanicBookingsView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/bookings/mechanic/"""
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
 
@@ -207,7 +180,6 @@ class MechanicBookingsView(WrapResponseMixin, generics.ListAPIView):
 
 
 class BookingStatusUpdateView(generics.UpdateAPIView):
-    """PATCH /api/bookings/<id>/status/"""
     serializer_class = BookingStatusUpdateSerializer
     permission_classes = [IsAuthenticated]
     queryset = Booking.objects.all()
@@ -220,13 +192,9 @@ class BookingStatusUpdateView(generics.UpdateAPIView):
         booking.save()
         return wrap(BookingSerializer(booking).data)
 
-
-# ═══════════════════════════════════════════════════════════════
-# RATING & FEEDBACK VIEWS
-# ═══════════════════════════════════════════════════════════════
+#rating & feadback
 
 class RatingCreateView(WrapResponseMixin, generics.CreateAPIView):
-    """POST /api/ratings/"""
     serializer_class = RatingSerializer
     permission_classes = [IsAuthenticated]
 
@@ -235,7 +203,6 @@ class RatingCreateView(WrapResponseMixin, generics.CreateAPIView):
 
 
 class BookingRatingCheckView(APIView):
-    """GET /api/ratings/check/<booking_id>/"""
     permission_classes = [IsAuthenticated]
 
     def get(self, request, booking_id):
@@ -253,7 +220,6 @@ class BookingRatingCheckView(APIView):
 
 
 class MechanicRatingsView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/ratings/mechanic/<mechanic_id>/"""
     serializer_class = RatingSerializer
     permission_classes = [AllowAny]
 
@@ -263,7 +229,6 @@ class MechanicRatingsView(WrapResponseMixin, generics.ListAPIView):
 
 
 class FeedbackCreateView(WrapResponseMixin, generics.CreateAPIView):
-    """POST /api/feedback/"""
     serializer_class = FeedbackSerializer
     permission_classes = [IsAuthenticated]
 
@@ -272,7 +237,6 @@ class FeedbackCreateView(WrapResponseMixin, generics.CreateAPIView):
 
 
 class MechanicFeedbackView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/feedback/mechanic/<mechanic_id>/"""
     serializer_class = FeedbackSerializer
     permission_classes = [AllowAny]
 
@@ -281,18 +245,14 @@ class MechanicFeedbackView(WrapResponseMixin, generics.ListAPIView):
         return Feedback.objects.filter(mechanic_id=mechanic_id).order_by('-created_at')
 
 
-# ═══════════════════════════════════════════════════════════════
-# PICKUP & PAYMENT VIEWS
-# ═══════════════════════════════════════════════════════════════
+#pickup & payment
 
 class PickupRequestView(WrapResponseMixin, generics.CreateAPIView):
-    """POST /api/pickups/request/"""
     serializer_class = PickupRequestSerializer
     permission_classes = [IsAuthenticated]
 
 
 class PickupStatusUpdateView(generics.UpdateAPIView):
-    """PATCH /api/pickups/<id>/status/"""
     serializer_class = PickupRequestSerializer
     permission_classes = [IsAuthenticated]
     queryset = PickupRequest.objects.all()
@@ -307,17 +267,15 @@ class PickupStatusUpdateView(generics.UpdateAPIView):
 
 
 class PaymentProcessView(WrapResponseMixin, generics.CreateAPIView):
-    """POST /api/payments/process/"""
     serializer_class = PaymentSerializer
     permission_classes = [IsAuthenticated]
 
 
-# ═══════════════════════════════════════════════════════════════
-# ADMIN VIEWS
-# ═══════════════════════════════════════════════════════════════
+
+
+#admin
 
 class AdminCustomerListView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/admin/customers/"""
     serializer_class = AdminCustomerSerializer
     permission_classes = [IsAuthenticated, IsAdmin]
 
@@ -326,7 +284,6 @@ class AdminCustomerListView(WrapResponseMixin, generics.ListAPIView):
 
 
 class AdminMechanicListView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/admin/mechanics/"""
     serializer_class = AdminMechanicSerializer
     permission_classes = [IsAuthenticated, IsAdmin]
 
@@ -335,7 +292,6 @@ class AdminMechanicListView(WrapResponseMixin, generics.ListAPIView):
 
 
 class AdminPendingMechanicsView(WrapResponseMixin, generics.ListAPIView):
-    """GET /api/admin/mechanics/pending/"""
     serializer_class = AdminMechanicSerializer
     permission_classes = [IsAuthenticated, IsAdmin]
 
@@ -344,7 +300,6 @@ class AdminPendingMechanicsView(WrapResponseMixin, generics.ListAPIView):
 
 
 class AdminApproveMechanicView(APIView):
-    """PATCH /api/admin/mechanics/<id>/approve/"""
     permission_classes = [IsAuthenticated, IsAdmin]
 
     def patch(self, request, pk):
@@ -358,7 +313,6 @@ class AdminApproveMechanicView(APIView):
 
 
 class AdminRejectMechanicView(APIView):
-    """PATCH /api/admin/mechanics/<id>/reject/"""
     permission_classes = [IsAuthenticated, IsAdmin]
 
     def patch(self, request, pk):
@@ -372,7 +326,6 @@ class AdminRejectMechanicView(APIView):
 
 
 class AdminDashboardStatsView(APIView):
-    """GET /api/admin/dashboard/stats/"""
     permission_classes = [IsAuthenticated, IsAdmin]
 
     def get(self, request):
